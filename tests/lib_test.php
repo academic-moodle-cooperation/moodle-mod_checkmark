@@ -38,6 +38,7 @@ final class lib_test extends \advanced_testcase {
     public static function setUpBeforeClass(): void {
         global $CFG;
 
+        require_once($CFG->libdir . '/completionlib.php');
         require_once($CFG->dirroot . '/mod/checkmark/locallib.php');
         parent::setUpBeforeClass();
     }
