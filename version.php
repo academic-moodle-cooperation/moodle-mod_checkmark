@@ -30,4 +30,3 @@ $plugin->requires  = 2024100700;
 $plugin->component = 'mod_checkmark';
 $plugin->maturity  = MATURITY_STABLE;
 $plugin->release   = "v4.5.1";
-

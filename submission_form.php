@@ -24,7 +24,7 @@
  */
 
 defined('MOODLE_INTERNAL') || die;
-require_once($CFG->dirroot.'/mod/checkmark/locallib.php');
+require_once($CFG->dirroot . '/mod/checkmark/locallib.php');
 
 /**
  * checkmark_submission_form extends moodleform and defines checkmarks' submission form
@@ -38,7 +38,6 @@ require_once($CFG->dirroot.'/mod/checkmark/locallib.php');
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class checkmark_submission_form extends moodleform {
-
     /**
      * Defines the submission form
      */
@@ -51,10 +50,17 @@ class checkmark_submission_form extends moodleform {
         $mform->setAttributes($attr);
 
         $buttonarray = [];
-        $buttonarray[] = &$mform->createElement('submit', 'submitbutton',
-            get_string('savesubmission', 'checkmark'));
-        $buttonarray[] = &$mform->createElement('reset', 'resetbutton', get_string('revert'),
-            ['class' => 'btn btn-secondary mr-1']);
+        $buttonarray[] = &$mform->createElement(
+            'submit',
+            'submitbutton',
+            get_string('savesubmission', 'checkmark')
+        );
+        $buttonarray[] = &$mform->createElement(
+            'reset',
+            'resetbutton',
+            get_string('revert'),
+            ['class' => 'btn btn-secondary mr-1']
+        );
         $mform->addGroup($buttonarray, 'buttonar', '', ' ', false);
         $mform->closeHeaderBefore('buttonar');
 
@@ -62,25 +68,30 @@ class checkmark_submission_form extends moodleform {
             switch ($example->grade) {
                 case '1':
                     $pointsstring = get_string('strpoint', 'checkmark');
-                break;
+                    break;
                 case '2':
                 default:
                     $pointsstring = get_string('strpoints', 'checkmark');
-                break;
+                    break;
             }
 
             $attr = [
-                'id' => 'example'.$key,
+                'id' => 'example' . $key,
                 'group' => '1',
                 'data-grade' => $example->grade,
                 'data-name' => $example->shortname,
                 'data-example' => $example->id,
             ];
-            $mform->addElement('advcheckbox',
-                    $key, null, $example->prefix . $example->name.' ('.$example->grade.' '.$pointsstring.')',
-                    $attr, [0, 1]);
-            if (property_exists($this->_customdata, 'example'.$key)) {
-                $mform->setDefault($key, $this->_customdata->{'example'.$key});
+            $mform->addElement(
+                'advcheckbox',
+                $key,
+                null,
+                $example->prefix . $example->name . ' (' . $example->grade . ' ' . $pointsstring . ')',
+                $attr,
+                [0, 1]
+            );
+            if (property_exists($this->_customdata, 'example' . $key)) {
+                $mform->setDefault($key, $this->_customdata->{'example' . $key});
             }
         }
 

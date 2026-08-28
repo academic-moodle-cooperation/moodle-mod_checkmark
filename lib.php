@@ -74,11 +74,14 @@ function checkmark_delete_instance($id) {
         $result = false;
     }
 
-    $submissions = $DB->get_fieldset_select('checkmark_submissions', 'id',
-            'checkmarkid = :checkmarkid',
-            ['checkmarkid' => $checkmark->id]);
+    $submissions = $DB->get_fieldset_select(
+        'checkmark_submissions',
+        'id',
+        'checkmarkid = :checkmarkid',
+        ['checkmarkid' => $checkmark->id]
+    );
     if (!empty($submissions)) {
-        list($ssql, $sparams) = $DB->get_in_or_equal($submissions, SQL_PARAMS_NAMED);
+        [$ssql, $sparams] = $DB->get_in_or_equal($submissions, SQL_PARAMS_NAMED);
     } else {
         // No dataset should have submissionid = NULL so we can use this for our OR to select whom do delete!
         $ssql = ' = NULL';
@@ -88,11 +91,14 @@ function checkmark_delete_instance($id) {
         $result = false;
     }
 
-    $examples = $DB->get_fieldset_select('checkmark_examples', 'id',
-            'checkmarkid = :checkmarkid',
-            ['checkmarkid' => $checkmark->id]);
+    $examples = $DB->get_fieldset_select(
+        'checkmark_examples',
+        'id',
+        'checkmarkid = :checkmarkid',
+        ['checkmarkid' => $checkmark->id]
+    );
     if (!empty($examples)) {
-        list($esql, $eparams) = $DB->get_in_or_equal($examples, SQL_PARAMS_NAMED);
+        [$esql, $eparams] = $DB->get_in_or_equal($examples, SQL_PARAMS_NAMED);
     } else {
         // No dataset should have exampleid = NULL so we can use this for our OR to select whom do delete!
         $esql = ' = NULL';
@@ -103,12 +109,17 @@ function checkmark_delete_instance($id) {
     }
 
     if (!empty($examples) || !empty($submissions)) {
-        $DB->delete_records_select('checkmark_checks', 'submissionid ' . $ssql . ' OR exampleid ' . $esql,
-                array_merge($sparams, $eparams));
+        $DB->delete_records_select(
+            'checkmark_checks',
+            'submissionid ' . $ssql . ' OR exampleid ' . $esql,
+            array_merge($sparams, $eparams)
+        );
     }
 
-    if (!$DB->delete_records('event', ['modulename' => 'checkmark',
-            'instance' => $checkmark->id, ])) {
+    if (
+        !$DB->delete_records('event', ['modulename' => 'checkmark',
+            'instance' => $checkmark->id, ])
+    ) {
         $result = false;
     }
 
@@ -135,11 +146,19 @@ function checkmark_update_instance($checkmark) {
     $checkmark->timemodified = time();
 
     // Clean examplenames and examplegrades!
-    $checkmark->examplenames = preg_replace('#^,*|,*$#', '',
-            $checkmark->examplenames, -1);
+    $checkmark->examplenames = preg_replace(
+        '#^,*|,*$#',
+        '',
+        $checkmark->examplenames,
+        -1
+    );
     $checkmark->examplenames = preg_replace('#,{2,}#', ',', $checkmark->examplenames, -1);
-    $checkmark->examplegrades = preg_replace('#^,*|,*$#', '',
-            $checkmark->examplegrades, -1);
+    $checkmark->examplegrades = preg_replace(
+        '#^,*|,*$#',
+        '',
+        $checkmark->examplegrades,
+        -1
+    );
     $checkmark->examplegrades = preg_replace('#,{2,}#', ',', $checkmark->examplegrades, -1);
 
     $checkmark->id = $checkmark->instance;
@@ -181,8 +200,10 @@ function checkmark_update_instance($checkmark) {
             $examplecount = count(explode(checkmark::DELIMITER, $checkmark->examplenames));
         }
 
-        if (!$DB->record_exists('checkmark_submissions', ['checkmarkid' => $checkmark->instance])
-                || count($examples) == $examplecount) {
+        if (
+            !$DB->record_exists('checkmark_submissions', ['checkmarkid' => $checkmark->instance])
+                || count($examples) == $examplecount
+        ) {
             /* We won't change the grades after someone submitted already - otherwise he/she would
              * have submitted with other informations than displayed
              *
@@ -282,8 +303,13 @@ function checkmark_add_instance($checkmark) {
 function save_intro_draft_files($formdata, $cmid) {
     if (isset($formdata->introattachments)) {
         $context = context_module::instance($cmid);
-        file_save_draft_area_files($formdata->introattachments, $context->id,
-                'mod_checkmark', CHECKMARK_INTROATTACHMENT_FILEAREA, 0);
+        file_save_draft_area_files(
+            $formdata->introattachments,
+            $context->id,
+            'mod_checkmark',
+            CHECKMARK_INTROATTACHMENT_FILEAREA,
+            0
+        );
     }
 }
 
@@ -299,13 +325,15 @@ function save_intro_draft_files($formdata, $cmid) {
  * @param array $options additional options affecting the file serving
  * @return bool false if file not found, does not return if found - just send the file
  */
-function mod_checkmark_pluginfile($course,
-        $cm,
-        context $context,
-        $filearea,
-        $args,
-        $forcedownload,
-        array $options=[]) {
+function mod_checkmark_pluginfile(
+    $course,
+    $cm,
+    context $context,
+    $filearea,
+    $args,
+    $forcedownload,
+    array $options = []
+) {
     global $CFG;
 
     require_login($course, false, $cm);
@@ -363,8 +391,10 @@ function checkmark_update_examples($checkmark, $cmid = false) {
             $examplecount = count(explode(checkmark::DELIMITER, $checkmark->examplenames));
         }
 
-        if ($DB->record_exists('checkmark_submissions', ['checkmarkid' => $checkmark->instance])
-                && count($examples) !== $examplecount) {
+        if (
+            $DB->record_exists('checkmark_submissions', ['checkmarkid' => $checkmark->instance])
+                && count($examples) !== $examplecount
+        ) {
             return;
         }
 
@@ -418,8 +448,10 @@ function checkmark_update_examples($checkmark, $cmid = false) {
         reset($examples);
         foreach (array_keys($names) as $key) {
             if ($next = current($examples)) {
-                if (($next->name !== $names[$key]) || (empty($next->grade) && empty($grades[$key]))
-                        || ($next->grade !== $grades[$key])) {
+                if (
+                    ($next->name !== $names[$key]) || (empty($next->grade) && empty($grades[$key]))
+                        || ($next->grade !== $grades[$key])
+                ) {
                     $old = clone $next;
                     // If there's an old example to update, we reuse them!
                     $next->name = html_entity_decode($names[$key], ENT_COMPAT);
@@ -594,15 +626,21 @@ function checkmark_get_overridden_dates($checkmarkid, $userid = 0, $courseid = 0
 
     $records = [];
     if (!empty($groups) && is_array($groups)) {
-        list($insql, $params) = $DB->get_in_or_equal($groups);
+        [$insql, $params] = $DB->get_in_or_equal($groups);
         array_push($params, $checkmarkid);
         $sql = "SELECT id, timeavailable, timedue, cutoffdate, groupid FROM {checkmark_overrides}
             WHERE groupid $insql AND checkmarkid = ? ORDER BY grouppriority DESC";
         $records = $DB->get_records_sql($sql, $params, 0, 1);
     }
 
-    $userrecords = $DB->get_records('checkmark_overrides', ['checkmarkid' => $checkmarkid, 'userid' => $userid], "timecreated DESC",
-            "id, timeavailable, timedue, cutoffdate, userid", 0, 1);
+    $userrecords = $DB->get_records(
+        'checkmark_overrides',
+        ['checkmarkid' => $checkmarkid, 'userid' => $userid],
+        "timecreated DESC",
+        "id, timeavailable, timedue, cutoffdate, userid",
+        0,
+        1
+    );
 
     if (count($userrecords)) {
         $records = $userrecords;
@@ -634,8 +672,14 @@ function checkmark_get_override_dates_for_group($checkmarkid, $groupid) {
     if (empty($groupid)) {
         return;
     }
-    $records = $DB->get_records('checkmark_overrides', ['checkmarkid' => $checkmarkid, 'groupid' => $groupid],
-            'grouppriority DESC', 'id, timeavailable, timedue, cutoffdate', 0, 1);
+    $records = $DB->get_records(
+        'checkmark_overrides',
+        ['checkmarkid' => $checkmarkid, 'groupid' => $groupid],
+        'grouppriority DESC',
+        'id, timeavailable, timedue, cutoffdate',
+        0,
+        1
+    );
     return array_values($records)[0];
 }
 
@@ -873,11 +917,9 @@ function checkmark_grade_item_update($checkmark, $grades = null) {
         $params['gradetype'] = GRADE_TYPE_VALUE;
         $params['grademax'] = $checkmark->grade;
         $params['grademin'] = 0;
-
     } else if ($checkmark->grade < 0) {
         $params['gradetype'] = GRADE_TYPE_SCALE;
         $params['scaleid'] = -$checkmark->grade;
-
     } else {
         $params['gradetype'] = GRADE_TYPE_TEXT; // Allow text comments only!
     }
@@ -890,8 +932,16 @@ function checkmark_grade_item_update($checkmark, $grades = null) {
         $checkmark->id = $checkmark->instance;
     }
 
-    return grade_update('mod/checkmark', $checkmark->course, 'mod', 'checkmark', $checkmark->id, CHECKMARK_GRADE_ITEM, $grades,
-            $params);
+    return grade_update(
+        'mod/checkmark',
+        $checkmark->course,
+        'mod',
+        'checkmark',
+        $checkmark->id,
+        CHECKMARK_GRADE_ITEM,
+        $grades,
+        $params
+    );
 }
 
 /**
@@ -947,8 +997,16 @@ function checkmark_attendance_item_update($checkmark, $grades = null) {
         }
     }
 
-    $gradeupdate = grade_update('mod/checkmark', $checkmark->course, 'mod', 'checkmark', $checkmark->id, CHECKMARK_ATTENDANCE_ITEM,
-            $grades, $params);
+    $gradeupdate = grade_update(
+        'mod/checkmark',
+        $checkmark->course,
+        'mod',
+        'checkmark',
+        $checkmark->id,
+        CHECKMARK_ATTENDANCE_ITEM,
+        $grades,
+        $params
+    );
     // Move attendance item directly after grade item, if it exists in the same category!
     $params = ['courseid' => $checkmark->course,
             'itemtype' => 'mod',
@@ -985,11 +1043,9 @@ function checkmark_presentation_item_update($checkmark, $grades = null) {
         $params['gradetype'] = GRADE_TYPE_VALUE;
         $params['grademax'] = $checkmark->presentationgrade;
         $params['grademin'] = 0;
-
     } else if ($checkmark->presentationgrade < 0) {
         $params['gradetype'] = GRADE_TYPE_SCALE;
         $params['scaleid'] = -$checkmark->presentationgrade;
-
     } else {
         $params['gradetype'] = GRADE_TYPE_TEXT; // Allow text comments only!
     }
@@ -1002,8 +1058,16 @@ function checkmark_presentation_item_update($checkmark, $grades = null) {
         $checkmark->id = $checkmark->instance;
     }
 
-    $gradeupdate = grade_update('mod/checkmark', $checkmark->course, 'mod', 'checkmark', $checkmark->id,
-            CHECKMARK_PRESENTATION_ITEM, $grades, $params);
+    $gradeupdate = grade_update(
+        'mod/checkmark',
+        $checkmark->course,
+        'mod',
+        'checkmark',
+        $checkmark->id,
+        CHECKMARK_PRESENTATION_ITEM,
+        $grades,
+        $params
+    );
 
     // Move presentation item attendance item directly after attendance or grade item, if one of them exists!
     $params = ['courseid' => $checkmark->course,
@@ -1045,8 +1109,10 @@ function checkmark_grade_item_category_update($checkmark) {
     if (!empty($gradeitems)) {
         foreach ($gradeitems as $gradeitem) {
             if ($gradeitem->itemnumber == 0) {
-                if (isset($checkmark->gradepass) &&
-                        $gradeitem->gradepass != $checkmark->gradepass) {
+                if (
+                    isset($checkmark->gradepass) &&
+                        $gradeitem->gradepass != $checkmark->gradepass
+                ) {
                     $gradeitem->gradepass = $checkmark->gradepass;
                     $gradeitem->update();
                 }
@@ -1056,12 +1122,10 @@ function checkmark_grade_item_category_update($checkmark) {
                     $gradeitem->set_parent($checkmark->gradecat);
                 }
             } else if ($gradeitem->itemnumber == 1) {
-
                 if ($gradeitem->categoryid != $checkmark->gradecat) {
                     $gradeitem->set_parent($checkmark->gradecat);
                 }
             } else if ($gradeitem->itemnumber == 2) {
-
                 if ($gradeitem->categoryid != $checkmark->gradecat) {
                     $gradeitem->set_parent($checkmark->gradecat);
                 }
@@ -1080,8 +1144,16 @@ function checkmark_grade_item_delete($checkmark) {
     global $CFG;
     require_once($CFG->libdir . '/gradelib.php');
 
-    return grade_update('mod/checkmark', $checkmark->course, 'mod', 'checkmark', $checkmark->id, CHECKMARK_GRADE_ITEM, null,
-            ['deleted' => 1]);
+    return grade_update(
+        'mod/checkmark',
+        $checkmark->course,
+        'mod',
+        'checkmark',
+        $checkmark->id,
+        CHECKMARK_GRADE_ITEM,
+        null,
+        ['deleted' => 1]
+    );
 }
 
 /**
@@ -1094,8 +1166,16 @@ function checkmark_attendance_item_delete($checkmark) {
     global $CFG;
     require_once($CFG->libdir . '/gradelib.php');
 
-    return grade_update('mod/checkmark', $checkmark->course, 'mod', 'checkmark', $checkmark->id, CHECKMARK_ATTENDANCE_ITEM, null,
-            ['deleted' => 1]);
+    return grade_update(
+        'mod/checkmark',
+        $checkmark->course,
+        'mod',
+        'checkmark',
+        $checkmark->id,
+        CHECKMARK_ATTENDANCE_ITEM,
+        null,
+        ['deleted' => 1]
+    );
 }
 
 /**
@@ -1108,8 +1188,16 @@ function checkmark_presentation_item_delete($checkmark) {
     global $CFG;
     require_once($CFG->libdir . '/gradelib.php');
 
-    return grade_update('mod/checkmark', $checkmark->course, 'mod', 'checkmark', $checkmark->id, CHECKMARK_PRESENTATION_ITEM, null,
-            ['deleted' => 1]);
+    return grade_update(
+        'mod/checkmark',
+        $checkmark->course,
+        'mod',
+        'checkmark',
+        $checkmark->id,
+        CHECKMARK_PRESENTATION_ITEM,
+        null,
+        ['deleted' => 1]
+    );
 }
 
 /**
@@ -1128,8 +1216,11 @@ function checkmark_scale_used($checkmarkid, $scaleid) {
         return false;
     }
 
-    return $DB->record_exists_select('checkmark', "id = ? AND (grade = ? OR (presentationgrading = 1 AND presentationgrade = ?))",
-            [$checkmarkid, -$scaleid, -$scaleid]);
+    return $DB->record_exists_select(
+        'checkmark',
+        "id = ? AND (grade = ? OR (presentationgrading = 1 AND presentationgrade = ?))",
+        [$checkmarkid, -$scaleid, -$scaleid]
+    );
 }
 
 /**
@@ -1143,8 +1234,13 @@ function checkmark_scale_used($checkmarkid, $scaleid) {
 function checkmark_scale_used_anywhere($scaleid) {
     global $DB;
 
-    if (($scaleid > 0) && $DB->record_exists_select('checkmark', "grade = ? OR (presentationgrading = 1 AND presentationgrade = ?)",
-                    [-$scaleid, -$scaleid])) {
+    if (
+        ($scaleid > 0) && $DB->record_exists_select(
+            'checkmark',
+            "grade = ? OR (presentationgrading = 1 AND presentationgrade = ?)",
+            [-$scaleid, -$scaleid]
+        )
+    ) {
         return true;
     } else {
         return false;
@@ -1449,7 +1545,8 @@ function checkmark_print_recent_activity($course, $viewfullnames, $timestart) {
     global $CFG, $USER, $DB, $OUTPUT;
 
     $userfields = core_user\fields::for_name()->get_sql('u')->selects;
-    if (!$submissions = $DB->get_records_sql('
+    if (
+        !$submissions = $DB->get_records_sql('
             SELECT asb.id, asb.timemodified, cm.id AS cmid, asb.userid
                    ' . $userfields . ', u.email, u.picture
               FROM {checkmark_submissions} asb
@@ -1460,7 +1557,8 @@ function checkmark_print_recent_activity($course, $viewfullnames, $timestart) {
              WHERE asb.timemodified > ? AND
                    a.course = ? AND
                    md.name = \'checkmark\'
-          ORDER BY asb.timemodified ASC', [$timestart, $course->id])) {
+          ORDER BY asb.timemodified ASC', [$timestart, $course->id])
+    ) {
         return false;
     }
 
@@ -1491,8 +1589,10 @@ function checkmark_print_recent_activity($course, $viewfullnames, $timestart) {
          */
         if (empty($showrecentsubs)) {
             if (!array_key_exists($cm->id, $grader)) {
-                $grader[$cm->id] = has_capability('moodle/grade:viewall',
-                        context_module::instance($cm->id));
+                $grader[$cm->id] = has_capability(
+                    'moodle/grade:viewall',
+                    context_module::instance($cm->id)
+                );
             }
             if (!$grader[$cm->id]) {
                 continue;
@@ -1501,8 +1601,12 @@ function checkmark_print_recent_activity($course, $viewfullnames, $timestart) {
 
         $groupmode = groups_get_activity_groupmode($cm, $course);
 
-        if ($groupmode == SEPARATEGROUPS && !has_capability('moodle/site:accessallgroups',
-                        context_module::instance($cm->id))) {
+        if (
+            $groupmode == SEPARATEGROUPS && !has_capability(
+                'moodle/site:accessallgroups',
+                context_module::instance($cm->id)
+            )
+        ) {
             if (isguestuser()) {
                 // Shortcut - guest user does not belong into any group.
                 continue;
@@ -1512,8 +1616,11 @@ function checkmark_print_recent_activity($course, $viewfullnames, $timestart) {
             if (empty($owngroups[$cm->id])) {
                 continue;
             }
-            $usersgroups = groups_get_all_groups($course->id, $submission->userid,
-                    $cm->groupingid);
+            $usersgroups = groups_get_all_groups(
+                $course->id,
+                $submission->userid,
+                $cm->groupingid
+            );
             if (is_array($usersgroups)) {
                 $usersgroups = array_keys($usersgroups);
                 $intersect = array_intersect($usersgroups, $owngroups[$cm->id]);
@@ -1534,8 +1641,14 @@ function checkmark_print_recent_activity($course, $viewfullnames, $timestart) {
     foreach ($show as $submission) {
         $cm = $modinfo->cms[$submission->cmid];
         $link = $CFG->wwwroot . '/mod/checkmark/view.php?id=' . $cm->id;
-        print_recent_activity_note($submission->timemodified, $submission, $cm->name, $link, false,
-                $viewfullnames);
+        print_recent_activity_note(
+            $submission->timemodified,
+            $submission,
+            $cm->name,
+            $link,
+            false,
+            $viewfullnames
+        );
     }
 
     return true;
@@ -1552,8 +1665,15 @@ function checkmark_print_recent_activity($course, $viewfullnames, $timestart) {
  * @param int $userid (optional) to filter for a user
  * @param int $groupid (optional) to filter for a group
  */
-function checkmark_get_recent_mod_activity(&$activities, &$index, $timestart, $courseid, $cmid,
-        $userid = 0, $groupid = 0) {
+function checkmark_get_recent_mod_activity(
+    &$activities,
+    &$index,
+    $timestart,
+    $courseid,
+    $cmid,
+    $userid = 0,
+    $groupid = 0
+) {
     global $CFG, $COURSE, $USER, $DB;
 
     if ($COURSE->id == $courseid) {
@@ -1588,7 +1708,8 @@ function checkmark_get_recent_mod_activity(&$activities, &$index, $timestart, $c
 
     $userfields = user_picture::fields('u', null, 'userid');
 
-    if (!$submissions = $DB->get_records_sql('SELECT asb.id, asb.timemodified,
+    if (
+        !$submissions = $DB->get_records_sql('SELECT asb.id, asb.timemodified,
                                                 ' . $userfields . '
                                                 FROM {checkmark_submissions} asb
                                                 JOIN {checkmark} a      ON a.id = asb.checkmarkid
@@ -1597,7 +1718,8 @@ function checkmark_get_recent_mod_activity(&$activities, &$index, $timestart, $c
             ' WHERE asb.timemodified > :timestart
                                                    AND a.id = :cminstance' .
             $userselect . ' ' . $groupselect .
-            ' ORDER BY asb.timemodified ASC', $params)) {
+            ' ORDER BY asb.timemodified ASC', $params)
+    ) {
         return;
     }
 
@@ -1660,7 +1782,6 @@ function checkmark_get_recent_mod_activity(&$activities, &$index, $timestart, $c
         $userids = [];
         foreach ($show as $submission) {
             $userids[] = $submission->userid;
-
         }
         $grades = grade_get_grades($courseid, 'mod', 'checkmark', $cm->instance, $userids);
     }
@@ -1790,7 +1911,7 @@ function checkmark_count_real_submissions($cm, $groupid = 0) {
         return 0;
     }
 
-    list($sqluserlist, $userlistparams) = $DB->get_in_or_equal($users);
+    [$sqluserlist, $userlistparams] = $DB->get_in_or_equal($users);
     $params = array_merge([$cm->instance], $userlistparams);
 
     return $DB->count_records_sql('SELECT COUNT(\'x\')
@@ -1847,7 +1968,6 @@ function checkmark_get_all_submissions($checkmark, $sort = '', $dir = 'DESC') {
     }
 
     return $records;
-
 }
 
 /*
@@ -1868,8 +1988,13 @@ function checkmark_getsummarystring($submission, $checkmark) {
     require_once($CFG->dirroot . '/mod/checkmark/locallib.php');
 
     $course = $DB->get_record('course', ['id' => $checkmark->course], '*', MUST_EXIST);
-    $cm = get_coursemodule_from_instance('checkmark', $checkmark->id, $course->id, false,
-            MUST_EXIST);
+    $cm = get_coursemodule_from_instance(
+        'checkmark',
+        $checkmark->id,
+        $course->id,
+        false,
+        MUST_EXIST
+    );
     $instance = new checkmark($cm->instance, $checkmark, $cm);
     if (!isset($submission)) {
         $submission = $instance->get_submission($USER->id, false); // Get the submission!
@@ -2184,17 +2309,27 @@ function checkmark_extend_settings_navigation(settings_navigation $settings, nav
         $link = new moodle_url('/mod/checkmark/submissions.php', ['id' => $PAGE->cm->id]);
         $string = get_string('viewsubmissions', 'checkmark');
         $key = 'viewsubmissions';
-        $submissionnode = \navigation_node::create($string, $link, navigation_node::TYPE_SETTING,
-            $string, $key, null);
+        $submissionnode = \navigation_node::create(
+            $string,
+            $link,
+            navigation_node::TYPE_SETTING,
+            $string,
+            $key,
+            null
+        );
         $checkmarknode->add_node($submissionnode, $beforekey);
     }
 
     if (has_capability('mod/checkmark:manageoverrides', $settings->get_page()->cm->context)) {
         $url = new moodle_url('/mod/checkmark/overrides.php', ['id' => $settings->get_page()->cm->id, 'mode' => 'user']);
 
-        $node = navigation_node::create(get_string('overrides', 'checkmark'),
+        $node = navigation_node::create(
+            get_string('overrides', 'checkmark'),
             $url,
-            navigation_node::TYPE_SETTING, null, 'mod_checkmark_useroverrides');
+            navigation_node::TYPE_SETTING,
+            null,
+            'mod_checkmark_useroverrides'
+        );
         $checkmarknode->add_node($node, $beforekey);
     }
 }
@@ -2261,8 +2396,11 @@ function mod_checkmark_core_calendar_is_event_visible(calendar_event $event) {
  * @throws dml_exception
  * @throws moodle_exception
  */
-function mod_checkmark_core_calendar_provide_event_action(calendar_event $event,
-        \core_calendar\action_factory $factory, int $userid = 0) {
+function mod_checkmark_core_calendar_provide_event_action(
+    calendar_event $event,
+    \core_calendar\action_factory $factory,
+    int $userid = 0
+) {
     global $CFG, $USER;
 
     require_once($CFG->dirroot . '/mod/checkmark/locallib.php');
@@ -2319,10 +2457,10 @@ function mod_checkmark_core_calendar_provide_event_action(calendar_event $event,
     }
 
     return $factory->create_instance(
-            $name,
-            $url,
-            $itemcount,
-            $actionable
+        $name,
+        $url,
+        $itemcount,
+        $actionable
     );
 }
 
@@ -2361,8 +2499,10 @@ function mod_checkmark_get_fontawesome_icon_map() {
  */
 function mod_checkmark_get_completion_active_rule_descriptions($cm) {
     // Values will be present in cm_info, and we assume these are up to date.
-    if (empty($cm->customdata['customcompletionrules'])
-            || $cm->completion != COMPLETION_TRACKING_AUTOMATIC) {
+    if (
+        empty($cm->customdata['customcompletionrules'])
+            || $cm->completion != COMPLETION_TRACKING_AUTOMATIC
+    ) {
         return [];
     }
 
@@ -2479,7 +2619,7 @@ function checkmark_update_events($checkmark, $override = null) {
             } else {
                 unset($event->id);
             }
-            $event->name      = $eventname.' ('.get_string('duedate', 'checkmark').')';
+            $event->name      = $eventname . ' (' . get_string('duedate', 'checkmark') . ')';
             calendar_event::create($event, false);
         }
     }
