@@ -1,6 +1,10 @@
 CHANGELOG
 =========
 
+4.5.1 (2026-08-28)
+------------------
+* [FIXED] #8798 Synchronize completion reminders with the Dashboard timeline
+
 4.5.0 (2024-12-10)
 ------------------
 * [FIXED] #7905 Database schema not aligned error fixed by adding key [github issue #77 - Menrath]
