@@ -90,13 +90,13 @@ class grade_updated extends \core\event\base {
      * @return string
      */
     public function get_description() {
-        switch($this->data['other']['type']) {
+        switch ($this->data['other']['type']) {
             case 'manual':
-                return "The user with id '".$this->userid."' updated the grade for user with id '".$this->data['relateduserid'].
+                return "The user with id '" . $this->userid . "' updated the grade for user with id '" . $this->data['relateduserid'] .
                        "' in checkmark module with course module id '$this->contextinstanceid'.";
             break;
             case 'automatic':
-                return "The user with id '".$this->userid."' updated the grade for user with id '".$this->data['relateduserid']."'".
+                return "The user with id '" . $this->userid . "' updated the grade for user with id '" . $this->data['relateduserid'] . "'" .
                        " using autograding in checkmark module with course module id '$this->contextinstanceid'.";
             break;
         }

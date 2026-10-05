@@ -92,18 +92,26 @@ class backup_checkmark_activity_structure_step extends backup_activity_structure
         // Define sources!
         $checkmark->set_source_table('checkmark', ['id' => backup::VAR_ACTIVITYID]);
 
-        $example->set_source_table('checkmark_examples',
-                                    ['checkmarkid' => backup::VAR_PARENTID]);
+        $example->set_source_table(
+            'checkmark_examples',
+            ['checkmarkid' => backup::VAR_PARENTID]
+        );
 
         // All the rest of elements only happen if we are including user info!
         if ($userinfo) {
             $override->set_source_table('checkmark_overrides', ['checkmarkid' => backup::VAR_PARENTID]);
-            $submission->set_source_table('checkmark_submissions',
-                                          ['checkmarkid' => backup::VAR_PARENTID]);
-            $feedback->set_source_table('checkmark_feedbacks',
-                                          ['checkmarkid' => backup::VAR_PARENTID]);
-            $check->set_source_table('checkmark_checks',
-                                      ['submissionid' => backup::VAR_PARENTID]);
+            $submission->set_source_table(
+                'checkmark_submissions',
+                ['checkmarkid' => backup::VAR_PARENTID]
+            );
+            $feedback->set_source_table(
+                'checkmark_feedbacks',
+                ['checkmarkid' => backup::VAR_PARENTID]
+            );
+            $check->set_source_table(
+                'checkmark_checks',
+                ['submissionid' => backup::VAR_PARENTID]
+            );
         }
 
         // Define id annotations!

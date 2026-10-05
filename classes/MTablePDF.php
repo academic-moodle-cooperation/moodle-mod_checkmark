@@ -170,8 +170,8 @@ class MTablePDF extends \pdf {
      * @param array|string $header
      */
     public function setheadertext($header) {
-        list($title1, $desc1, $title2, $desc2, $title3, $desc3,
-                $title4, $desc4, $title5, $desc5, $title6, $desc6) = $header;
+        [$title1, $desc1, $title2, $desc2, $title3, $desc3,
+                $title4, $desc4, $title5, $desc5, $title6, $desc6] = $header;
         // We know this makes no sense, but it's just to visualize how they will be used!
         $this->header = [$title1, $desc1, $title2, $desc2, $title3, $desc3,
                 $title4, $desc4, $title5, $desc5, $title6, $desc6,
@@ -189,7 +189,6 @@ class MTablePDF extends \pdf {
         $header = $this->header;
 
         if ($this->showheaderfooter) {
-
             $pagewidth = $this->getPageWidth();
             $scale = $pagewidth / 200;
             $oldfontsize = (int) $this->getFontSize();
@@ -655,7 +654,6 @@ class MTablePDF extends \pdf {
                     $pdf->AddPage();
                     $fullrows = $rowheights[$rownum];
                     $forcebreakonnextpage = false;
-
                 }
                 // Break because of fixed rows per page.
             } else if ($this->rowsperpage && $this->rowsperpage > 0 && $rownum != 0 && $rownum % $this->rowsperpage == 0) {
@@ -709,13 +707,31 @@ class MTablePDF extends \pdf {
                     }
 
                     if ($cf['stretch'] != self::STRETCH_DISABLED) {
-                        $pdf->Cell($this->cw[$key], $numlines * $cellsize, $value['data'], 'LRTB', 0, $cf['align'],
-                                $cf['fill'], '', $cf['stretch'], false, 'T', 'M');
+                        $pdf->Cell(
+                            $this->cw[$key],
+                            $numlines * $cellsize,
+                            $value['data'],
+                            'LRTB',
+                            0,
+                            $cf['align'],
+                            $cf['fill'],
+                            '',
+                            $cf['stretch'],
+                            false,
+                            'T',
+                            'M'
+                        );
                     } else {
-                        $pdf->MultiCell($this->cw[$key], $numlines * $cellsize, $value['data'], 'LRTB',
-                                $cf['align'], $cf['fill'], 0);
+                        $pdf->MultiCell(
+                            $this->cw[$key],
+                            $numlines * $cellsize,
+                            $value['data'],
+                            'LRTB',
+                            $cf['align'],
+                            $cf['fill'],
+                            0
+                        );
                     }
-
                 } else if ($rowspans[$key] > 0) {
                     if ($debug) {
                         $value['data'] = $value['rowspan'] . "/_";
@@ -741,10 +757,12 @@ class MTablePDF extends \pdf {
 
         if ($this->sequentialnumbering) {
             array_unshift($this->columnwidths, ['mode' => 'Fixed', 'value' => '7']);
-            array_unshift($this->columnformat,
+            array_unshift(
+                $this->columnformat,
                 [["fill" => 0, "align" => "C", "stretch" => self::STRETCH_DISABLED],
                     ["fill" => 1, "align" => "C", "stretch" => self::STRETCH_DISABLED],
-                ]);
+                ]
+            );
             array_unshift($this->titles, '');
             $i = 1;
             foreach ($this->data as &$row) {
@@ -797,8 +815,10 @@ class MTablePDF extends \pdf {
             return $tmpdir . $filename;
         } catch (\Exception $e) {
             // TODO proper error handling and error localized strings!
-            \core\notification::add('Problem during PDF-export.<br/>\n' . $e->getMessage() . '<br/>\n' . $e->getTraceAsString(),
-                    'error');
+            \core\notification::add(
+                'Problem during PDF-export.<br/>\n' . $e->getMessage() . '<br/>\n' . $e->getTraceAsString(),
+                'error'
+            );
         }
 
         return false;
