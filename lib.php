@@ -197,6 +197,14 @@ function checkmark_update_instance($checkmark) {
 
     checkmark_refresh_events($checkmark->course, $checkmark);
 
+    $completionexpected = !empty($checkmark->completionexpected) ? $checkmark->completionexpected : null;
+    \core_completion\api::update_completion_date_event(
+        $checkmark->coursemodule,
+        'checkmark',
+        $checkmark->id,
+        $completionexpected
+    );
+
     if (!empty($examples)) {
         if (empty($checkmark->flexiblenaming)) {
             $examplecount = $checkmark->examplecount;
@@ -276,6 +284,14 @@ function checkmark_add_instance($checkmark) {
     checkmark_update_examples($checkmark, $checkmark->coursemodule);
 
     checkmark_refresh_events($checkmark->course, $returnid);
+
+    $completionexpected = !empty($checkmark->completionexpected) ? $checkmark->completionexpected : null;
+    \core_completion\api::update_completion_date_event(
+        $checkmark->coursemodule,
+        'checkmark',
+        $returnid,
+        $completionexpected
+    );
 
     checkmark_grade_item_update($checkmark);
     if ($checkmark->trackattendance && $checkmark->attendancegradebook) {
