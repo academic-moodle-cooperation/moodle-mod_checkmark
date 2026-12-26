@@ -131,7 +131,7 @@ class overrideform extends \moodleform {
         $mform->setType('type', PARAM_ALPHA);
 
         $mform->addElement('hidden', 'return', $this->_customdata['return']);
-        $mform->setType('return', PARAM_URL);
+        $mform->setType('return', PARAM_LOCALURL);
 
         switch ($this->type) {
             case self::USER:
