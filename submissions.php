@@ -50,7 +50,7 @@ if (optional_param('tab', false, PARAM_ALPHANUM) == 'printpreview') {
             'id' => $cm->id,
             'type' => \mod_checkmark\overrideform::USER,
             'users' => json_encode(optional_param_array('selected', [], PARAM_INT)),
-            'return' => urlencode($PAGE->url->out()),
+            'return' => $PAGE->url->out(false),
         ]);
     redirect($url);
 }

@@ -33,8 +33,8 @@ $id = required_param('id', PARAM_INT);
 $type = required_param('type', PARAM_ALPHA);
 $mode = optional_param('mode', \mod_checkmark\overrideform::ADD, PARAM_TEXT);
 $confirm = optional_param('confirm', 0, PARAM_INT);
-$return = optional_param('return', false, PARAM_RAW);
-$return = !empty($return) ? urldecode($return) : (new moodle_url(
+$return = optional_param('return', '', PARAM_LOCALURL);
+$return = !empty($return) ? $return : (new moodle_url(
     '/mod/checkmark/overrides.php',
     ['id' => $id, 'mode' => $type === \mod_checkmark\overrideform::USER ? 'user' : 'group']
 ))->out();
