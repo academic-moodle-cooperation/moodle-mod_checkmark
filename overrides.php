@@ -246,7 +246,7 @@ foreach ($overrides as $override) {
         // Move up.
         if ($override->grouppriority < $highestgrouppriority) {
             $moveupstr = $overrideediturl->out(true, ['id' => $cmid, 'type' => $type,
-                    'mode' => \mod_checkmark\overrideform::UP, 'users' => $id,
+                    'mode' => \mod_checkmark\overrideform::UP, 'users' => $id, 'sesskey' => sesskey(),
                 ]);
             $iconstr .= '<a title="' . get_string('moveup') . '" href="' . $moveupstr . '">' .
                     $OUTPUT->pix_icon('t/up', get_string('moveup')) . '</a> ';
@@ -257,7 +257,7 @@ foreach ($overrides as $override) {
         // Move down.
         if ($override->grouppriority > $lowestgrouppriority) {
             $movedownstr = $overrideediturl->out(true, ['id' => $cmid, 'type' => $type,
-                    'mode' => \mod_checkmark\overrideform::DOWN, 'users' => $id,
+                    'mode' => \mod_checkmark\overrideform::DOWN, 'users' => $id, 'sesskey' => sesskey(),
                 ]);
             $iconstr .= '<a title="' . get_string('movedown') . '" href="' . $movedownstr . '">' .
                     $OUTPUT->pix_icon('t/down', get_string('movedown')) . '</a> ';

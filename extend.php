@@ -79,10 +79,12 @@ try {
     if ($form->is_cancelled()) {
         redirect($return);
     } else if ($mode === \mod_checkmark\overrideform::DELETE && $confirm) {
+        require_sesskey();
         $instance = new checkmark($cm->id, $checkmark, $cm, $course);
         $instance->delete_override($users, $type);
         redirect($return, get_string('overrideentrydeleted', 'checkmark'), null, \core\output\notification::NOTIFY_SUCCESS);
     } else if ($mode === \mod_checkmark\overrideform::UP || $mode === \mod_checkmark\overrideform::DOWN) {
+        require_sesskey();
         $instance = new checkmark($cm->id, $checkmark, $cm, $course);
         $groups = json_decode(urldecode(required_param('users', PARAM_RAW)));
         $groupidfrom = is_int($groups) ? $groups : $groups[0];
